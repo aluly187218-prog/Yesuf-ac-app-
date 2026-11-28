@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0F4C81" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Yesuf Cooling System | የሱፍ የማቀዝቀዣ ሲስተም</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+  :root {
+    --primary: #0F4C81;
+    --primary-dark: #093256;
+    --accent: #00A8E8;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --success: #16A34A;
+    --warning: #D97706;
+    --danger: #DC2626;
+    --nav-h: 64px;
+    --header-h: 58px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Noto Sans Ethiopic", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-top: calc(var(--header-h) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: calc(var(--header-h) + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 14px;
+    padding-right: 14px;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { font-size: 11px; opacity: 0.85; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .offline-pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 99px;
+    background: rgba(22,163,74,0.25); border: 1px solid rgba(134,239,172,0.5);
+    color: #DCFCE7; font-weight: 600;
+  }
+  .lang-btn {
+    background: rgba(255,255,255,0.18); color: #fff; border: none;
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  main { padding: 12px; max-width: 680px; margin: 0 auto; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--card); border-radius: 14px; padding: 12px;
+    border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .section-title {
+    font-size: 15px; font-weight: 700; margin: 14px 0 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 13px;
+    border: 1px solid var(--border); margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ticket-id { font-size: 11px; font-weight: 700; color: var(--primary); background: #E0F2FE; padding: 2px 7px; border-radius: 6px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+  .badge-pending { background: #FEF3C7; color: #92400E; }
+  .badge-progress { background: #DBEAFE; color: #1E40AF; }
+  .badge-done { background: #DCFCE7; color: #166534; }
+  .badge-low { background: #FEE2E2; color: #991B1B; }
+  .card-title { font-size: 15px; font-weight: 700; margin: 6px 0 3px; }
+  .card-meta { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border);
+    gap: 6px; flex-wrap: wrap;
+  }
+  .price-tag { font-weight: 800; font-size: 14px; color: var(--text); }
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 12px; font-size: 13px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #F8FAFC; color: var(--text); border: 1px solid var(--border); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: #FEE2E2; color: var(--danger); }
+  .btn-sm { padding: 6px 9px; font-size: 12px; }
+  .btn-block { width: 100%; justify-content: center; padding: 12px; font-size: 15px; }
+  .search-bar {
+    width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+    font-size: 16px; background: #fff; margin-bottom: 10px;
+  }
+  .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+  .chip {
+    padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+    background: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .fab {
+    position: fixed; right: 16px; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
+    background: var(--accent); color: #fff; border: none; border-radius: 99px;
+    padding: 13px 18px; font-size: 14px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(0,168,232,0.4); z-index: 90; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-item {
+    border: none; background: none; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 800; }
+  .nav-item svg { width: 21px; height: 21px; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: none; align-items: flex-end; justify-content: center; z-index: 200;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    background: #fff; width: 100%; max-width: 680px; max-height: 90vh;
+    border-radius: 20px 20px 0 0; padding: 18px; overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-title { font-size: 17px; font-weight: 800; }
+  .close-btn { background: #F1F5F9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .form-control {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    font-size: 16px; background: #fff;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .receipt-box {
+    background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 12px;
+    padding: 14px; font-size: 13px; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">❄</div>
+    <div>
+      <div class="brand-title" data-am="የሱፍ የማቀዝቀዣ ሲስተም" data-en="Yesuf Cooling System">የሱፍ የማቀዝቀዣ ሲስተም</div>
+      <div class="brand-sub" data-am="AC እና ፍሪጅ ጥገና • Offline App" data-en="AC & Fridge Service • Offline App">AC እና ፍሪጅ ጥገና • Offline App</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="offline-pill" id="netStatus">● Offline Ready</span>
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">EN</button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-home" class="tab-view active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label" data-am="ጠቅላላ ስራዎች" data-en="Total Jobs">ጠቅላላ ስራዎች</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiActiveSub">0 በሂደት ላይ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-am="የተጠናቀቁ" data-en="Completed">የተጠናቀቁ</div>
+        <div class="kpi-val" style="color:var(--success)" id="kpiDone">0</div>
+        <div class="kpi-sub" data-am="በተሳካ ሁኔታ የተሰሩ" data-en="Finished repairs">በተሳካ ሁኔታ የተሰሩ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-am="ጠቅላላ ገቢ (ETB)" data-en="Total Revenue (ETB)">ጠቅላላ ገቢ (ETB)</div>
+        <div class="kpi-val" id="kpiRev">0</div>
+        <div class="kpi-sub" id="kpiUnpaidSub">ያልተከፈለ: 0 ETB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-am="አነስተኛ ክምችት" data-en="Low Stock Alerts">አነስተኛ ክምችት</div>
+        <div class="kpi-val" style="color:var(--danger)" id="kpiLowStock">0</div>
+        <div class="kpi-sub" data-am="መሞላት ያለባቸው እቃዎች" data-en="Items to restock">መሞላት ያለባቸው እቃዎች</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span data-am="የቅርብ ጊዜ የጥገና ስራዎች" data-en="Recent Maintenance Jobs">የቅርብ ጊዜ የጥገና ስራዎች</span>
+      <button class="btn btn-outline btn-sm" onclick="switchTab('jobs')" data-am="ሁሉንም እይ" data-en="View All">ሁሉንም እይ</button>
+    </div>
+    <div id="recentJobsList"></div>
+  </section>
+
+  <section id="tab-jobs" class="tab-view">
+    <input type="search" class="search-bar" id="jobSearch" placeholder="በስም፣ ስልክ ወይም እቃ ይፈልጉ..." oninput="renderJobs()" />
+    <div class="filter-row">
+      <button class="chip active" onclick="setJobFilter('ALL', this)" data-am="ሁሉም" data-en="All">ሁሉም</button>
+      <button class="chip" onclick="setJobFilter('Pending', this)" data-am="በመጠባበቅ ላይ" data-en="Pending">በመጠባበቅ ላይ</button>
+      <button class="chip" onclick="setJobFilter('In Progress', this)" data-am="በስራ ላይ" data-en="In Progress">በስራ ላይ</button>
+      <button class="chip" onclick="setJobFilter('Completed', this)" data-am="የተጠናቀቀ" data-en="Completed">የተጠናቀቀ</button>
+    </div>
+    <div id="jobsList"></div>
+  </section>
+
+  <section id="tab-stock" class="tab-view">
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="search" class="search-bar" style="margin-bottom:0" id="stockSearch" placeholder="ጋዝ ወይም መለዋወጫ ይፈልጉ..." oninput="renderStock()" />
+      <button class="btn btn-primary" onclick="openStockModal()" data-am="+ እቃ" data-en="+ Item">+ እቃ</button>
+    </div>
+    <div id="stockList"></div>
+  </section>
+
+  <section id="tab-customers" class="tab-view">
+    <input type="search" class="search-bar" id="custSearch" placeholder="የደንበኛ ስም ወይም ስልክ..." oninput="renderCustomers()" />
+    <div id="customersList"></div>
+  </section>
+
+  <section id="tab-settings" class="tab-view">
+    <div class="card">
+      <div class="card-title" data-am="የድርጅት መረጃ (ለደረሰኝ)" data-en="Shop Profile (For Receipts)">የድርጅት መረጃ (ለደረሰኝ)</div>
+      <div class="form-group">
+        <label data-am="የድርጅት ስም" data-en="Business Name">የድርጅት ስም</label>
+        <input type="text" id="setShopName" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label data-am="ስልክ ቁጥር" data-en="Phone Number">ስልክ ቁጥር</label>
+        <input type="tel" id="setShopPhone" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label data-am="አድራሻ" data-en="Address">አድራሻ</label>
+        <input type="text" id="setShopAddr" class="form-control" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveSettings()" data-am="መረጃ አስቀምጥ" data-en="Save Settings">መረጃ አስቀምጥ</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-am="Offline ባካፕ እና መረጃ ማስተላለፊያ" data-en="Offline Backup & Export">Offline ባካፕ እና መረጃ ማስተላለፊያ</div>
+      <p class="card-meta" data-am="መረጃዎ በስልክዎ ውስጥ በ IndexedDB እና LocalStorage ተቀምጧል። ፋይል አውርደው በቴሌግራም ወይም ዋትስአፕ ባካፕ ማስቀመጥ ይችላሉ።" data-en="Your data is saved locally on this phone. Export a backup file anytime.">መረጃዎ በስልክዎ ውስጥ በ IndexedDB እና LocalStorage ተቀምጧል። ፋይል አውርደው በቴሌግራም ወይም ዋትስአፕ ባካፕ ማስቀመጥ ይችላሉ።</p>
+      <div style="display:grid; gap:8px; margin-top:10px;">
+        <button class="btn btn-success btn-block" onclick="exportBackup()" data-am="📥 ሙሉ ባካፕ አውርድ (JSON)" data-en="📥 Download Full Backup (JSON)">📥 ሙሉ ባካፕ አውርድ (JSON)</button>
+        <button class="btn btn-outline btn-block" onclick="exportCSV()" data-am="📊 የስራ ዝርዝር በ Excel/CSV አውርድ" data-en="📊 Export Jobs to CSV">📊 የስራ ዝርዝር በ Excel/CSV አውርድ</button>
+        <label class="btn btn-outline btn-block" style="cursor:pointer;">
+          <span data-am="📤 ባካፕ ፋይል መልስ (Restore JSON)" data-en="📤 Restore Backup (JSON)">📤 ባካፕ ፋይል መልስ (Restore JSON)</span>
+          <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </label>
+        <button class="btn btn-outline btn-block" onclick="loadSampleData()" data-am="🔄 የሙከራ ዳታ ጫን (Sample Data)" data-en="🔄 Load Sample Data">🔄 የሙከራ ዳታ ጫን (Sample Data)</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" onclick="openJobModal()" data-am="+ አዲስ ጥገና" data-en="+ New Job">+ አዲስ ጥገና</button>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span data-am="መነሻ" data-en="Home">መነሻ</span>
+  </button>
+  <button class="nav-item" data-tab="jobs" onclick="switchTab('jobs')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span data-am="ጥገና" data-en="Jobs">ጥገና</span>
+  </button>
+  <button class="nav-item" data-tab="stock" onclick="switchTab('stock')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span data-am="ክምችት" data-en="Stock">ክምችት</span>
+  </button>
+  <button class="nav-item" data-tab="customers" onclick="switchTab('customers')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span data-am="ደንበኞች" data-en="Clients">ደንበኞች</span>
+  </button>
+  <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span data-am="ባካፕ" data-en="Backup">ባካፕ</span>
+  </button>
+</nav>
+
+<div class="modal-backdrop" id="jobModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="jobModalTitle" data-am="አዲስ የጥገና መመዝገቢያ" data-en="New Maintenance Job">አዲስ የጥገና መመዝገቢያ</div>
+      <button class="close-btn" onclick="closeModal('jobModal')">×</button>
+    </div>
+    <input type="hidden" id="editJobId" />
+    <div class="form-group">
+      <label data-am="የደንበኛ ስም *" data-en="Customer Name *">የደንበኛ ስም *</label>
+      <input type="text" id="jCustomer" class="form-control" placeholder="ለምሳሌ፡ አቶ መሀመድ አሊ" />
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label data-am="ስልክ ቁጥር *" data-en="Phone *">ስልክ ቁጥር *</label>
+        <input type="tel" id="jPhone" class="form-control" placeholder="09..." />
+      </div>
+      <div class="form-group">
+        <label data-am="የእቃው አይነት" data-en="Equipment Type">የእቃው አይነት</label>
+        <select id="jEquipment" class="form-control">
+          <option value="Split AC">Split AC (ስፕሊት ኤሲ)</option>
+          <option value="Home Refrigerator">Home Fridge (የቤት ፍሪጅ)</option>
+          <option value="Commercial Fridge">Commercial Fridge (የሱቅ ፍሪጅ)</option>
+          <option value="Deep Freezer">Deep Freezer (ዲፕ ፍሪዘር)</option>
+          <option value="Cold Room">Cold Room (ቀዝቃዛ ክፍል)</option>
+          <option value="Car AC">Car AC (የመኪና ኤሲ)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label data-am="ብልሽቱ / የሚሰራው ስራ *" data-en="Issue / Service Needed *">ብልሽቱ / የሚሰራው ስራ *</label>
+      <input type="text" id="jIssue" class="form-control" placeholder="ለምሳሌ፡ R134a ጋዝ መሙላት እና ኮምፕረሰር ፍተሻ" />
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label data-am="ዋጋ (ETB)" data-en="Price (ETB)">ዋጋ (ETB)</label>
+        <input type="number" id="jPrice" class="form-control" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label data-am="የክፍያ ሁኔታ" data-en="Payment">የክፍያ ሁኔታ</label>
+        <select id="jPaid" class="form-control">
+          <option value="Unpaid">ያልተከፈለ (Unpaid)</option>
+          <option value="Paid">ተከፍሏል (Paid)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label data-am="የስራ ሁኔታ" data-en="Status">የስራ ሁኔታ</label>
+        <select id="jStatus" class="form-control">
+          <option value="Pending">በመጠባበቅ ላይ (Pending)</option>
+          <option value="In Progress">በስራ ላይ (In Progress)</option>
+          <option value="Completed">የተጠናቀቀ (Completed)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-am="ቀን" data-en="Date">ቀን</label>
+        <input type="date" id="jDate" class="form-control" />
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveJob()" data-am="መዝግብ / አስቀምጥ" data-en="Save Job">መዝግብ / አስቀምጥ</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="stockModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" data-am="አዲስ እቃ / ጋዝ መመዝገቢያ" data-en="Add Spare Part / Gas">አዲስ እቃ / ጋዝ መመዝገቢያ</div>
+      <button class="close-btn" onclick="closeModal('stockModal')">×</button>
+    </div>
+    <div class="form-group">
+      <label data-am="የእቃው ስም *" data-en="Item Name *">የእቃው ስም *</label>
+      <input type="text" id="sName" class="form-control" placeholder="ለምሳሌ፡ R134a Refrigerant Gas" />
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label data-am="ብዛት" data-en="Quantity">ብዛት</label>
+        <input type="number" id="sQty" class="form-control" value="1" />
+      </div>
+      <div class="form-group">
+        <label data-am="መለኪያ" data-en="Unit">መለኪያ</label>
+        <input type="text" id="sUnit" class="form-control" placeholder="ሲሊንደር / ፍሬ / ሜትር" />
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label data-am="የአንዱ ዋጋ (ETB)" data-en="Unit Price (ETB)">የአንዱ ዋጋ (ETB)</label>
+        <input type="number" id="sPrice" class="form-control" value="0" />
+      </div>
+      <div class="form-group">
+        <label data-am="ዝቅተኛ ማስጠንቀቂያ" data-en="Min Alert Level">ዝቅተኛ ማስጠንቀቂያ</label>
+        <input type="number" id="sMin" class="form-control" value="2" />
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveStockItem()" data-am="ወደ ክምችት ጨምር" data-en="Add to Stock">ወደ ክምችት ጨምር</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" data-am="የጥገና ደረሰኝ" data-en="Service Receipt">የጥገና ደረሰኝ</div>
+      <button class="close-btn" onclick="closeModal('receiptModal')">×</button>
+    </div>
+    <div class="receipt-box" id="receiptContent"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+      <button class="btn btn-success" onclick="shareReceipt()" data-am="📤 ደረሰኝ ላክ (Share)" data-en="📤 Share Receipt">📤 ደረሰኝ ላክ (Share)</button>
+      <button class="btn btn-outline" onclick="window.print()" data-am="🖨️ አትም (Print)" data-en="🖨️ Print">🖨️ አትም (Print)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'yesuf_cooling_mobile_v1';
+let lang = 'am';
+let jobFilter = 'ALL';
+let currentReceiptText = '';
+
+let state = {
+  settings: {
+    shopName: 'Yesuf Cooling System (የሱፍ የማቀዝቀዣ ሲስተም)',
+    shopPhone: '0911000000',
+    shopAddr: 'Afar Region / አፋር ክልል'
+  },
+  jobs: [],
+  stock: []
+};
+
+const DB_NAME = 'YesufCoolingMobileDB';
+function saveToIndexedDB(data) {
+  try {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      e.target.result.createObjectStore('appState');
+    };
+    req.onsuccess = e => {
+      const db = e.target.result;
+      const tx = db.transaction('appState', 'readwrite');
+      tx.objectStore('appState').put(data, 'main');
+    };
+  } catch (err) {}
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  saveToIndexedDB(state);
+  renderAll();
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = JSON.parse(raw); } catch(e) {}
+  } else {
+    seedInitialData();
+  }
+  document.getElementById('setShopName').value = state.settings.shopName || '';
+  document.getElementById('setShopPhone').value = state.settings.shopPhone || '';
+  document.getElementById('setShopAddr').value = state.settings.shopAddr || '';
+  renderAll();
+}
+
+function seedInitialData() {
+  const today = new Date().toISOString().split('T')[0];
+  state.jobs = [
+    { id: 'YCS-1001', customer: 'አቶ መሀመድ አሊ', phone: '0912345678', equipment: 'Split AC', issue: 'R410A ጋዝ መሙላት እና የውስጥ ክፍል እጥበት', price: 3500, paid: 'Paid', status: 'Completed', date: today },
+    { id: 'YCS-1002', customer: 'ወ/ሮ ፋጡማ ሀሰን', phone: '0923456789', equipment: 'Deep Freezer', issue: 'ኮምፕረሰር ሪሌይ እና ቴርሞስታት ቅያሬ', price: 2400, paid: 'Unpaid', status: 'In Progress', date: today },
+    { id: 'YCS-1003', customer: 'ሰመራ ሆቴል', phone: '0934567890', equipment: 'Cold Room', issue: 'የቀዝቃዛ ክፍል ፋን ሞተር ጥገና', price: 6500, paid: 'Unpaid', status: 'Pending', date: today }
+  ];
+  state.stock = [
+    { id: 'STK-1', name: 'R134a Refrigerant Gas', qty: 4, unit: 'ሲሊንደር', price: 4200, min: 2 },
+    { id: 'STK-2', name: 'R410A Refrigerant Gas', qty: 1, unit: 'ሲሊንደር', price: 5800, min: 2 },
+    { id: 'STK-3', name: '1/4 HP Compressor', qty: 3, unit: 'ፍሬ', price: 6500, min: 2 },
+    { id: 'STK-4', name: '35uF AC Capacitor', qty: 8, unit: 'ፍሬ', price: 450, min: 3 }
+  ];
+  saveState();
+}
+
+function loadSampleData() {
+  if(confirm(lang === 'am' ? 'የሙከራ ዳታ ይጫን?' : 'Load sample data?')) {
+    seedInitialData();
+  }
+}
+
+function toggleLang() {
+  lang = lang === 'am' ? 'en' : 'am';
+  document.getElementById('langToggle').textContent = lang === 'am' ? 'EN' : 'አማ';
+  document.querySelectorAll('[data-am]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + lang);
+  });
+  renderAll();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add('active');
+}
+
+function setJobFilter(f, btn) {
+  jobFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderJobs();
+}
+
+function badgeClass(status) {
+  if (status === 'Completed') return 'badge-done';
+  if (status === 'In Progress') return 'badge-progress';
+  return 'badge-pending';
+}
+
+function jobCardHTML(j) {
+  return `
+    <div class="card">
+      <div class="card-top">
+        <span class="ticket-id">${j.id} • ${j.date}</span>
+        <span class="badge ${badgeClass(j.status)}">${j.status}</span>
+      </div>
+      <div class="card-title">${j.customer} — ${j.equipment}</div>
+      <div class="card-meta">${j.issue}</div>
+      <div class="card-footer">
+        <span class="price-tag">${Number(j.price).toLocaleString()} ETB <small style="color:${j.paid==='Paid'?'var(--success)':'var(--danger)'}">(${j.paid})</small></span>
+        <div style="display:flex; gap:6px;">
+          <a href="tel:${j.phone}" class="btn btn-outline btn-sm">📞</a>
+          <button class="btn btn-outline btn-sm" onclick="openReceipt('${j.id}')">🧾</button>
+          <button class="btn btn-outline btn-sm" onclick="openJobModal('${j.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteJob('${j.id}')">🗑</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  const total = state.jobs.length;
+  const done = state.jobs.filter(j => j.status === 'Completed').length;
+  const active = total - done;
+  const paidRev = state.jobs.filter(j => j.paid === 'Paid').reduce((s, j) => s + Number(j.price || 0), 0);
+  const unpaidRev = state.jobs.filter(j => j.paid !== 'Paid').reduce((s, j) => s + Number(j.price || 0), 0);
+  const lowStock = state.stock.filter(s => Number(s.qty) <= Number(s.min)).length;
+
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiActiveSub').textContent = lang === 'am' ? `${active} በሂደት ላይ` : `${active} active`;
+  document.getElementById('kpiDone').textContent = done;
+  document.getElementById('kpiRev').textContent = paidRev.toLocaleString();
+  document.getElementById('kpiUnpaidSub').textContent = (lang === 'am' ? 'ያልተከፈለ: ' : 'Unpaid: ') + unpaidRev.toLocaleString() + ' ETB';
+  document.getElementById('kpiLowStock').textContent = lowStock;
+
+  document.getElementById('recentJobsList').innerHTML = state.jobs.slice(0, 3).map(jobCardHTML).join('') || '<div class="card-meta">ምንም ስራ አልተመዘገበም</div>';
+  renderJobs();
+  renderStock();
+  renderCustomers();
+}
+
+function renderJobs() {
+  const q = (document.getElementById('jobSearch').value || '').toLowerCase();
+  const filtered = state.jobs.filter(j => {
+    const matchFilter = jobFilter === 'ALL' || j.status === jobFilter;
+    const matchQ = !q || j.customer.toLowerCase().includes(q) || j.phone.includes(q) || j.equipment.toLowerCase().includes(q) || j.issue.toLowerCase().includes(q);
+    return matchFilter && matchQ;
+  });
+  document.getElementById('jobsList').innerHTML = filtered.map(jobCardHTML).join('') || '<div class="card-meta">ምንም አልተገኘም</div>';
+}
+
+function renderStock() {
+  const q = (document.getElementById('stockSearch').value || '').toLowerCase();
+  const list = state.stock.filter(s => !q || s.name.toLowerCase().includes(q));
+  document.getElementById('stockList').innerHTML = list.map(s => {
+    const isLow = Number(s.qty) <= Number(s.min);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title" style="margin:0">${s.name}</div>
+          ${isLow ? '<span class="badge badge-low">Low Stock</span>' : '<span class="badge badge-done">OK</span>'}
+        </div>
+        <div class="card-meta" style="margin-top:4px;">${Number(s.price).toLocaleString()} ETB / ${s.unit}</div>
+        <div class="card-footer">
+          <span class="price-tag">${s.qty} ${s.unit}</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="adjustStock('${s.id}', -1)">➖</button>
+            <button class="btn btn-primary btn-sm" onclick="adjustStock('${s.id}', 1)">➕</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStock('${s.id}')">🗑</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCustomers() {
+  const q = (document.getElementById('custSearch').value || '').toLowerCase();
+  const map = {};
+  state.jobs.forEach(j => {
+    const key = j.phone || j.customer;
+    if (!map[key]) map[key] = { name: j.customer, phone: j.phone, count: 0, total: 0 };
+    map[key].count++;
+    map[key].total += Number(j.price || 0);
+  });
+  const list = Object.values(map).filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+  document.getElementById('customersList').innerHTML = list.map(c => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-title" style="margin:0">${c.name}</div>
+          <div class="card-meta">${c.phone} • ${c.count} ${lang==='am'?'ጊዜ አገልግሎት':'visits'}</div>
+        </div>
+        <a href="tel:${c.phone}" class="btn btn-primary btn-sm">📞 ደውል</a>
+      </div>
+      <div class="card-footer">
+        <span class="card-meta">${lang==='am'?'ጠቅላላ ክፍያ':'Total Billed'}</span>
+        <span class="price-tag">${c.total.toLocaleString()} ETB</span>
+      </div>
+    </div>
+  `).join('') || '<div class="card-meta">ደንበኞች የሉም</div>';
+}
+
+function openJobModal(id = null) {
+  document.getElementById('editJobId').value = id || '';
+  if (id) {
+    const j = state.jobs.find(x => x.id === id);
+    document.getElementById('jCustomer').value = j.customer;
+    document.getElementById('jPhone').value = j.phone;
+    document.getElementById('jEquipment').value = j.equipment;
+    document.getElementById('jIssue').value = j.issue;
+    document.getElementById('jPrice').value = j.price;
+    document.getElementById('jPaid').value = j.paid;
+    document.getElementById('jStatus').value = j.status;
+    document.getElementById('jDate').value = j.date;
+  } else {
+    document.getElementById('jCustomer').value = '';
+    document.getElementById('jPhone').value = '';
+    document.getElementById('jIssue').value = '';
+    document.getElementById('jPrice').value = '';
+    document.getElementById('jPaid').value = 'Unpaid';
+    document.getElementById('jStatus').value = 'Pending';
+    document.getElementById('jDate').value = new Date().toISOString().split('T')[0];
+  }
+  document.getElementById('jobModal').classList.add('open');
+}
+
+function saveJob() {
+  const customer = document.getElementById('jCustomer').value.trim();
+  const phone = document.getElementById('jPhone').value.trim();
+  const issue = document.getElementById('jIssue').value.trim();
+  if (!customer || !issue) {
+    alert(lang === 'am' ? 'እባክዎ የደንበኛ ስም እና ብልሽቱን ያስገቡ' : 'Please enter customer name and issue');
+    return;
+  }
+  const editId = document.getElementById('editJobId').value;
+  const jobObj = {
+    id: editId || 'YCS-' + (1001 + state.jobs.length),
+    customer,
+    phone: phone || '-',
+    equipment: document.getElementById('jEquipment').value,
+    issue,
+    price: Number(document.getElementById('jPrice').value || 0),
+    paid: document.getElementById('jPaid').value,
+    status: document.getElementById('jStatus').value,
+    date: document.getElementById('jDate').value
+  };
+  if (editId) {
+    const idx = state.jobs.findIndex(x => x.id === editId);
+    if (idx > -1) state.jobs[idx] = jobObj;
+  } else {
+    state.jobs.unshift(jobObj);
+  }
+  closeModal('jobModal');
+  saveState();
+}
+
+function deleteJob(id) {
+  if (confirm(lang === 'am' ? 'ይህን መዝገብ ማጥፋት ይፈልጋሉ?' : 'Delete this job?')) {
+    state.jobs = state.jobs.filter(j => j.id !== id);
+    saveState();
+  }
+}
+
+function openStockModal() {
+  document.getElementById('sName').value = '';
+  document.getElementById('sQty').value = 1;
+  document.getElementById('sUnit').value = 'ፍሬ';
+  document.getElementById('sPrice').value = 0;
+  document.getElementById('sMin').value = 2;
+  document.getElementById('stockModal').classList.add('open');
+}
+
+function saveStockItem() {
+  const name = document.getElementById('sName').value.trim();
+  if (!name) return;
+  state.stock.unshift({
+    id: 'STK-' + Date.now(),
+    name,
+    qty: Number(document.getElementById('sQty').value || 0),
+    unit: document.getElementById('sUnit').value || 'ፍሬ',
+    price: Number(document.getElementById('sPrice').value || 0),
+    min: Number(document.getElementById('sMin').value || 1)
+  });
+  closeModal('stockModal');
+  saveState();
+}
+
+function adjustStock(id, delta) {
+  const item = state.stock.find(s => s.id === id);
+  if (item) {
+    item.qty = Math.max(0, Number(item.qty) + delta);
+    saveState();
+  }
+}
+
+function deleteStock(id) {
+  if (confirm(lang === 'am' ? 'እቃውን ማጥፋት ይፈልጋሉ?' : 'Delete item?')) {
+    state.stock = state.stock.filter(s => s.id !== id);
+    saveState();
+  }
+}
+
+function openReceipt(id) {
+  const j = state.jobs.find(x => x.id === id);
+  if (!j) return;
+  currentReceiptText = `${state.settings.shopName}\nTel: ${state.settings.shopPhone}\n--------------------\nReceipt: ${j.id}\nDate: ${j.date}\nClient: ${j.customer} (${j.phone})\nItem: ${j.equipment}\nWork: ${j.issue}\nTotal: ${Number(j.price).toLocaleString()} ETB (${j.paid})\n--------------------\nThank you!`;
+  document.getElementById('receiptContent').innerHTML = `
+    <strong>${state.settings.shopName}</strong><br/>
+    📞 ${state.settings.shopPhone} | 📍 ${state.settings.shopAddr}<br/><hr/>
+    <b>ደረሰኝ / ID:</b> ${j.id} (${j.date})<br/>
+    <b>ደንበኛ / Client:</b> ${j.customer} (${j.phone})<br/>
+    <b>እቃ / Equipment:</b> ${j.equipment}<br/>
+    <b>ዝርዝር ስራ / Service:</b> ${j.issue}<br/>
+    <b>ጠቅላላ ዋጋ / Total:</b> ${Number(j.price).toLocaleString()} ETB (${j.paid})
+  `;
+  document.getElementById('receiptModal').classList.add('open');
+}
+
+function shareReceipt() {
+  if (navigator.share) {
+    navigator.share({ title: 'Yesuf Cooling System Receipt', text: currentReceiptText }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(currentReceiptText);
+    alert(lang === 'am' ? 'ደረሰኙ ኮፒ ተደርጓል! በ WhatsApp ወይም SMS Paste ያድርጉ።' : 'Receipt copied to clipboard!');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function saveSettings() {
+  state.settings.shopName = document.getElementById('setShopName').value;
+  state.settings.shopPhone = document.getElementById('setShopPhone').value;
+  state.settings.shopAddr = document.getElementById('setShopAddr').value;
+  saveState();
+  alert(lang === 'am' ? 'ተቀምጧል!' : 'Saved!');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `yesuf_cooling_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+}
+
+function exportCSV() {
+  const rows = [['ID','Date','Customer','Phone','Equipment','Issue','Price_ETB','Paid','Status']];
+  state.jobs.forEach(j => rows.push([j.id, j.date, `"${j.customer}"`, j.phone, j.equipment, `"${j.issue}"`, j.price, j.paid, j.status]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `yesuf_cooling_jobs_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed.jobs && parsed.stock) {
+        state = parsed;
+        saveState();
+        alert(lang === 'am' ? 'ባካፑ በተሳካ ሁኔታ ተመልሷል!' : 'Backup restored!');
+      }
+    } catch (err) {
+      alert('Invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+loadState();
+</script>
+</body>
+</html>
