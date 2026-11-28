@@ -1,0 +1,17 @@
+{
+  "name": "yesuf-cooling-system",
+  "version": "1.0.0",
+  "description": "Yesuf Cooling System Offline AC & Refrigerator Maintenance Android App",
+  "main": "index.js",
+  "scripts": {
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "appId": "com.yesufcooling.system",
+  "appName": "Yesuf Cooling System",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
